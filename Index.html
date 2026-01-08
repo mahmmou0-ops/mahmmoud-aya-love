@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahmmoud ❤️ Aya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Playfair Display', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.5s ease, color 0.5s ease;
+      overflow: hidden;
+    }
+
+    body.light {
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      color: #333;
+    }
+
+    body.dark {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #f1f1f1;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.92);
+      padding: 40px;
+      border-radius: 24px;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      transition: background 0.5s ease;
+    }
+
+    body.dark .card {
+      background: rgba(0,0,0,0.55);
+    }
+
+    h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3rem;
+      color: #e63946;
+      margin-bottom: 15px;
+    }
+
+    p {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    select, button {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button {
+      background: #e63946;
+      color: #fff;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-style: italic;
+      display: none;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      font-size: 18px;
+      animation: floatUp 6s linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-110vh); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="light">
+
+  <div class="card">
+    <h1>Mahmmoud & Aya</h1>
+
+    <div class="controls">
+      <select id="language" onchange="updateText()">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="ar-eg">العربية (مصري)</option>
+        <option value="ar-ma">العربية (مغربي)</option>
+      </select>
+
+      <button onclick="toggleTheme()">🌙 / ☀️</button>
+    </div>
+
+    <p id="mainText"></p>
+
+    <div class="letters">
+      <button onclick="openLetter(1)">💌 Perfect</button>
+      <button onclick="openLetter(2)">💌 All of Me</button>
+      <button onclick="openLetter(3)">💌 La Vie en Rose</button>
+      <button onclick="openLetter(4)">💌 Ghazali</button>
+    </div>
+
+    <div class="letter-box" id="letterBox" style="display:none; margin-top:20px;">
+      <p id="songQuote"></p>
+      <p id="userMessage" style="margin-top:10px;"></p>
+
+      <div class="music-controls" style="margin-top:15px;">
+        <button onclick="playMusic()">🎵 Play Music</button>
+        <button onclick="pauseMusic()">⏸ Pause</button>
+      </div>
+
+      <button onclick="closeLetter()" style="margin-top:15px;">Close</button>
+    </div>
+  </div>
+
+    <p id="mainText"></p>
+
+    <button onclick="showMessage()">💌</button>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    const texts = {
+      en: { main: "This small place is made to celebrate our love." },
+      fr: { main: "Ce petit endroit est créé pour célébrer notre amour." },
+      "ar-eg": { main: "المكان ده معمول عشان يحكي حكاية حبنا." },
+      "ar-ma": { main: "هاد البلاصة معمولة باش تحكي قصة حبنا." }
+    };
+
+    const letters = {
+      1: {
+        quote: "Darling, you look perfect tonight.",
+        message: "You're my girl and my whole world. I'm always with you, and I'm the man you'll always be with. I truly love you ❤️",
+        music: "music/perfect.mp3"
+      },
+      2: {
+        quote: "All of me loves all of you.",
+        message: "My love for you has no conditions, no limits, no end.",
+        music: "music/all_of_me.mp3"
+      },
+      3: {
+        quote: "Quand il me prend dans ses bras, je vois la vie en rose.",
+        message: "With you, everything feels softer, warmer, and more beautiful.",
+        music: "music/la_vie_en_rose.mp3"
+      },
+      4: {
+        quote: "غزالي غزالي، آش دارت فيّ عينيك",
+        message: "كنبغيك بزاف الغزالة ديالي يا دلوعتي انت ❤️",
+        music: "music/ghazali.mp3"
+      }
+    };
+
+    function updateText() {
+      const lang = document.getElementById('language').value;
+      document.getElementById('mainText').innerText = texts[lang].main;
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      document.body.classList.toggle('light');
+    }
+
+    let currentAudio = new Audio();
+    let currentLetter = null;
+
+    function openLetter(id) {
+      currentLetter = id;
+      document.getElementById('songQuote').innerText = letters[id].quote;
+      document.getElementById('userMessage').innerText = letters[id].message;
+      document.getElementById('letterBox').style.display = 'block';
+      pauseMusic();
+    }
+
+    function closeLetter() {
+      pauseMusic();
+      document.getElementById('letterBox').style.display = 'none';
+    }
+
+    function playMusic() {
+      if (!currentLetter) return;
+      currentAudio.src = letters[currentLetter].music;
+      currentAudio.volume = 0.7;
+      currentAudio.play();
+    }
+
+    function pauseMusic() {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+
+    updateText();
+
+    setInterval(() => {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.innerHTML = '❤️';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.color = document.body.classList.contains('dark') ? '#ff6b81' : '#fff';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 7000);
+    }, 600);
+  </script>
+
+</body>
+</html>
